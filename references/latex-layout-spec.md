@@ -44,42 +44,40 @@ the annotated sheet was designed for a Word workflow.
 | 摘要 / 关键词 | 标签小五黑体 + 正文小五宋体 | `\zihao{5}` 宋体，标签用 `\textbf` |
 | Header | `Modern Physics Experiment I` | `MODERN PHYSICS EXPERIMENT II` |
 
-If the instructor grades against the sheet rather than against the previous reports, change
-these five lines in the preamble — nothing else depends on them. Do not mix the two: pick
-one scale for the whole document.
+If the instructor grades against the sheet rather than against the previous reports, update
+those five settings in `assets/latex/report-template.tex` (the header line in the preamble
+plus the title/author/affiliation/abstract lines at the start of the document body) — nothing
+else depends on them. Do not mix the two: pick one scale for the whole document.
 
 Note that “加粗” on a SimHei heading cannot be produced with `\bfseries` — SimHei has no bold
-shape and XeLaTeX raises `Font shape TU/SimHei(0)/b/n undefined`. If真 bold is required,
+shape and XeLaTeX raises `Font shape TU/SimHei(0)/b/n undefined`. If true bold is required,
 either substitute a family with a bold face or use a synthetic `\heiti` heading at the
 larger size, which is what the reports did.
 
 ## 2. Build and verification
 
 ```powershell
-# PowerShell; adjust the TinyTeX path to the local installation
-$bin = 'I:\work output\latex-report\tinytex\TinyTeX\bin\windows'
+# PowerShell; ensure xelatex is on PATH or point $xelatex to your TinyTeX / TeX Live binary
+$xelatex = 'xelatex'
 Set-Location <project-dir>
-& "$bin\xelatex.exe" -interaction=nonstopmode main.tex
-& "$bin\xelatex.exe" -interaction=nonstopmode main.tex      # second pass: page numbers, refs
+& $xelatex -interaction=nonstopmode -halt-on-error main.tex
+& $xelatex -interaction=nonstopmode -halt-on-error main.tex  # second pass: page numbers, refs
 Select-String -Path main.log -Pattern '^!|Overfull|undefined'
 Select-String -Path main.log -Pattern 'Output written'
 ```
 
-Acceptance: no `^!` line, no `Overfull \hbox`, no “Reference … undefined”, and an
-`Output written` line with the expected page count. A zero exit code alone is not
-enough — XeLaTeX often “succeeds” with 0 pages of output after a fatal error.
+Acceptance: zero exit status on both passes, no `^!` line, no `Overfull \hbox`, no
+“Reference … undefined”, and an `Output written` line with the expected page count. A zero
+exit code alone is not enough — XeLaTeX often “succeeds” with 0 pages of output after a
+fatal error.
 
 Visual review (PDF → page images, then look at them):
 
-```powershell
-$node = '<node.exe>'
-$cli  = '<...>/@deepseek-ai/libreoffice-kit/lib/cli.js'
-& $node $cli render --input <project-dir>/main.pdf `
-      --output-dir <a-directory-that-does-not-exist> --pages 1,4,9 --dpi 120
+```bash
+# Using Poppler's pdftoppm (cross-platform)
+pdftoppm -png -r 120 -f 1 -l 9 <project-dir>/main.pdf <output-dir>/page
 ```
 
-- `--output-dir` **must not exist**; `convert --output <existing file>` fails with
-  `EEXIST`, so delete the target first.
 - Check: title page, first equation page, every figure page, every table page,
   the references page, and the last page. Look for clipped figures, labels sitting
   on lines, empty half-pages, and duplicated captions.
@@ -94,13 +92,13 @@ Installing a missing package (TinyTeX): `tlmgr update --self` first, then
 | `Package xeCJK Error: Control sequence \heiti is already defined` | `\newCJKfontfamily` for 黑体/宋体/仿宋/楷书 | delete those lines; `ctexart` already defines `\heiti \songti \fangsong \kaishu` |
 | `Font shape TU/SimHei(0)/b/n undefined` | `\bfseries` after `\heiti` | drop `\bfseries`; SimHei has no bold face |
 | `Package caption Error: \zihao {-5} undefined` | `\captionsetup{font={\zihao{-5}}}` | `\DeclareCaptionFont{xiaowu}{\zihao{-5}}` then `font=xiaowu` |
-| `\mathrm allowed only in math mode` in a pgfplots label | `\mathrm` in `ylabel` | use `\text{mV}` |
+| `\mathrm allowed only in math mode` in a pgfplots label | `\mathrm` in text-mode `ylabel` | wrap in math mode (`$\mathrm{mV}$`) or use `\si{mV}` |
 | First paragraph after a heading loses its indent | default paragraph style | `\usepackage{indentfirst}` |
-| ` \phantomsection` undefined | no `hyperref` loaded | drop `\phantomsection`/`\addcontentsline` |
+| `\phantomsection` undefined | no `hyperref` loaded | drop `\phantomsection`/`\addcontentsline` |
 | Two “参考文献” headings | `\section{参考文献}` plus `thebibliography` | define the list with `enumerate`, or `\renewcommand{\refname}{参考文献}` |
 | Fit curve is nearly a horizontal line | pgfplots evaluates `cos`/`sin` in **degrees** | convert modulation depth `m` from rad to deg (`m*180/pi`) before writing it into the expression |
 | Half-empty page before a large figure | `[H]` cannot split | use `[htbp]` for tall photo figures, keep `[H]` only for small ones |
-| Reference list split across pages | page break inside the list | `\needspace{11\baselineskip}` before the section, or `\needspace` after loading `needspace` |
+| Reference list split across pages | page break inside the list | load `needspace` and place `\needspace{11\baselineskip}` before `\section{参考文献}` |
 
 ## 4. Figures: size and aspect conventions
 
@@ -143,7 +141,7 @@ methodological caveats belong in the prose, stated once and positively.
 
 - Three-line tables only. `\toprule`, header row, `\midrule`, body, `\bottomrule`.
 - Long first columns: `tabularx` with `>{\raggedright\arraybackslash}p{3.6cm}X`.
-- Text that must not wrap: bind it with `\,` inside the math (`LiNbO$_3$`).
+- Text that must not wrap: wrap it in `\mbox{...}` (e.g., `\mbox{LiNbO$_3$}`).
 - When the object of a table is really a set of labelled positions (for example
   “waveplate position × bias voltage”, each cell a photo), draw it as a coordinate
   system in TikZ instead of a grid; see §7 of `assets/latex/figure-snippets.tex`.

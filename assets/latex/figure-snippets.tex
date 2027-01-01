@@ -14,16 +14,24 @@
 \documentclass[UTF8,zihao=5,a4paper]{ctexart}
 \usepackage[left=2.0cm,right=2.0cm,top=2.2cm,bottom=2.2cm]{geometry}
 \usepackage{amsmath,amssymb,bm,siunitx}
-\usepackage{graphicx,booktabs,array,tabularx}
+\usepackage{graphicx,booktabs,array,tabularx,multirow}
 \usepackage{tikz,pgfplots}
 \usetikzlibrary{arrows.meta,positioning,calc}
-\usepackage{fancyhdr,titlesec,enumitem,caption,float,indentfirst}
+\usepackage{fancyhdr,titlesec,enumitem,caption,float,indentfirst,needspace}
 \pgfplotsset{compat=1.18}
 \linespread{1.5}
 \setlength{\parindent}{2em}
 \setlength{\parskip}{0pt}
-\setCJKmainfont{SimSun}[BoldFont=SimHei,ItalicFont=KaiTi]
-\setmainfont{Times New Roman}
+\setlength{\headheight}{15pt}
+\setlength{\emergencystretch}{2em}
+\IfFontExistsTF{SimSun}{%
+  \setCJKmainfont{SimSun}[BoldFont=SimHei,ItalicFont=KaiTi]%
+}{}
+\IfFontExistsTF{Times New Roman}{%
+  \setmainfont{Times New Roman}%
+}{%
+  \IfFontExistsTF{TeX Gyre Termes}{\setmainfont{TeX Gyre Termes}}{}%
+}
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[C]{\zihao{-5}\itshape MODERN PHYSICS EXPERIMENT II}
@@ -31,8 +39,10 @@
 \renewcommand{\headrulewidth}{0.4pt}
 \titleformat{\section}{\zihao{-4}\heiti}{\thesection}{0.8em}{}
 \titleformat{\subsection}{\zihao{5}\heiti}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\zihao{5}\heiti}{\thesubsubsection}{0.8em}{}
 \DeclareCaptionFont{xiaowu}{\zihao{-5}}
 \captionsetup{font=xiaowu,labelsep=quad,justification=centering}
+\captionsetup[table]{position=top}
 \sisetup{per-mode=symbol,range-phrase=--}
 
 % 照片占位框：实际使用时删掉本定义，改为 \includegraphics
@@ -52,13 +62,13 @@
 \foreach \y in {8.20,8.80}{\draw[line width=0.6pt] (0.15,\y)--(2.05,\y);}
 \draw[line width=0.8pt,dashed] (0,3.6)--(10.9,3.6) node[right]{$T_1$};
 \draw[->,line width=1.1pt] (3.0,0.12)--(3.0,8.72)
-  node[pos=0.64,left=2pt,align=right]{吸收\\[-2pt]$h\nu_{\rm ex}$};
+  node[pos=0.64,left=2pt,align=right]{吸收\\[-2pt]$h\nu_{\mathrm{ex}}$};
 \draw[->,line width=0.9pt] (4.5,8.72)--(4.5,7.70)
   node[midway,right=2pt]{振动弛豫};
-\draw[->,line width=0.8pt] (6.2,7.52)--(6.2,3.66)
-  node[midway,right=2pt]{内转换};
+\draw[->,line width=0.8pt,dashed] (6.2,7.52)--(6.2,3.66)
+  node[midway,right=2pt]{系间窜越};
 \draw[->,line width=1.1pt] (7.9,7.52)--(7.9,0.14)
-  node[pos=0.72,right=2pt,align=left]{荧光\\[-2pt]$h\nu_{\rm em}$};
+  node[pos=0.72,right=2pt,align=left]{荧光\\[-2pt]$h\nu_{\mathrm{em}}$};
 \draw[->,line width=0.8pt,dotted] (9.5,3.54)--(9.5,0.14)
   node[pos=0.62,right=2pt]{磷光};
 \end{tikzpicture}
@@ -97,7 +107,7 @@
 \draw[line width=1.2pt] (3.6,0.72)--(7.2,0.72);
 \draw[line width=1.2pt] (3.6,-0.72)--(7.2,-0.72);
 \draw[->,line width=0.6pt] (5.4,1.5)--(5.4,0.78)
-  node[pos=0.35,right=2pt]{$V_{\rm DC}$};
+  node[pos=0.35,right=2pt]{$V_{\mathrm{DC}}$};
 \draw[<->,line width=0.45pt] (7.35,0.70)--(7.35,-0.70);
 \node[font=\zihao{6},anchor=west] at (7.43,0.42){$D$};
 \end{tikzpicture}
@@ -114,7 +124,7 @@
 \begin{figure}[H]\centering
 \begin{tikzpicture}
 \begin{axis}[width=.80\linewidth,height=6.2cm,
-  xlabel={浓度 $c$ /(\si{\micro\gram\per\milli\litre})},
+  xlabel={浓度 $c$ /（\si{\micro\gram\per\milli\litre}）},
   ylabel={峰强 /（仪器读数）},
   xmin=0,xmax=26,ymin=0,ymax=360,grid=both,legend pos=south east]
 \addplot[only marks,mark=*,mark size=2.4pt]
@@ -137,7 +147,7 @@
 %   - 同一组照片先统一长宽比（垫白/裁剪）再并排，否则一行高一行矮；
 %   - minipage 宽度加 \hfill 排成 2 列，最后一张单独居中；
 %   - 子图编号用 (a)(b)…，图题写清每组照片记录的是同一个任务的不同工况。
-\begin{figure}[H]\centering
+\begin{figure}[htbp]\centering
 \begin{minipage}[b]{.47\linewidth}\centering\photobox[3.2cm]\\[2pt]{\zihao{-5}（a）工况一}\end{minipage}\hfill
 \begin{minipage}[b]{.47\linewidth}\centering\photobox[3.2cm]\\[2pt]{\zihao{-5}（b）工况二}\end{minipage}
 
@@ -152,10 +162,10 @@
 \end{figure}
 
 \section{双联装置照片}
-% 两张照片并排，底边对齐，图题里用 (a)(b) 说明。
+% 两张照片并排，底边对齐，图题里用（a）（b）说明。
 % 实际使用时把 \photobox 换成：
 %   \includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{figs/xxx.jpg}
-\begin{figure}[H]\centering
+\begin{figure}[htbp]\centering
 \begin{minipage}[b]{.49\linewidth}\centering
 \photobox[4.6cm]\\[2pt]
 {\zihao{-5}（a）整套装置}
@@ -171,10 +181,10 @@
 \section{以照片为“数据点”的坐标式图表}
 % 当一组刻度照片本身就是数据集（如“波片位置 × 偏压”），
 % 用坐标系代替普通表格：横轴为自变量，纵轴为分组，照片放在坐标点上。
-\begin{figure}[H]\centering
+\begin{figure}[htbp]\centering
 \begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\zihao{6}}]
 \draw[line width=0.7pt,-{Stealth[length=1.6mm,width=1.2mm]}] (-2.1,-1.3)--(-2.1,4.2);
-\draw[line width=0.7pt,-{Stealth[length=1.6mm,width=1.2mm]}] (-2.1,-1.3)--(12.3,-1.3);
+\draw[line width=0.7pt,-{Stealth[length=1.6mm,width=1.2mm]}] (-2.1,-1.3)--(12.8,-1.3);
 \foreach \x/\v in {0/0,2.86/260,5.72/520,8.58/780,11.44/1040}{
   \draw[line width=0.5pt] (\x,-1.3)--(\x,-1.46);
   \node[anchor=north] at (\x,-1.50){\v};
@@ -187,10 +197,10 @@
 }
 \foreach \x/\y in {0/2.78,2.86/2.78,5.72/2.78,8.58/2.78,11.44/2.78,
                   0/0,2.86/0,5.72/0,8.58/0,11.44/0}{
-  \node[inner sep=0pt] at (\x,\y) {\photobox[1.9cm]};
+  \node[inner sep=0pt] at (\x,\y) {\photobox[1.5cm]};
 }
 \node[anchor=north] at (5.72,-2.0){自变量 $x$ /单位};
-\node[rotate=90,anchor=south] at (-2.86,1.4){分组};
+\node[rotate=90,anchor=south] at (-3.15,1.4){分组};
 \end{tikzpicture}
 \caption{不同条件下的谱图记录（每个坐标点对应一张原始照片）}
 \label{fig:matrix}
@@ -198,23 +208,23 @@
 
 \section{双面板原理图}
 % 一张图里放“整体 + 局部/截面”，用两个 scope 并排，公共说明写在图题里。
-\begin{figure}[H]\centering
-\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\zihao{6}}]
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,every node/.style={font=\zihao{6}}]
   \begin{scope}[shift={(0,0)}]
     \draw[line width=0.7pt] (0,0) ellipse [x radius=1.5,y radius=1.0];
     \draw[->] (-2.0,0)--(2.2,0) node[right]{$X_1$};
     \draw[->] (0,-1.5)--(0,1.7) node[above]{$X_3$（光轴）};
-    \node[anchor=north] at (0,-1.8){(a) 无外场};
+    \node[anchor=north] at (0,-1.8){（a）无外场};
   \end{scope}
   \begin{scope}[shift={(6.4,0)}]
     \draw[dashed,gray!65] (0,0) circle [radius=1.35];
     \draw[line width=0.75pt,rotate=45] (0,0) ellipse [x radius=1.55,y radius=1.1];
     \draw[->] (-2.0,0)--(2.2,0) node[right]{$X_1$};
     \draw[->] (0,-1.5)--(0,1.7) node[above]{$X_2$};
-    \node[anchor=north] at (0,-1.8){(b) 加电场后主轴旋转};
+    \node[anchor=north] at (0,-1.8){（b）加电场后主轴旋转};
   \end{scope}
 \end{tikzpicture}
-\caption{主轴旋转示意（(b) 中虚线为加场前的截面，实线为加场后的截面）}
+\caption{主轴旋转示意（（b）中虚线为加场前的截面，实线为加场后的截面）}
 \label{fig:panels}
 \end{figure}
 

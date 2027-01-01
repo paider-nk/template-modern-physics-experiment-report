@@ -1,0 +1,15 @@
+# Build artifacts from LaTeX & scripts/check.ps1
+_check/
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.pdf
+*.synctex.gz
+*.toc
+*.xdv
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
