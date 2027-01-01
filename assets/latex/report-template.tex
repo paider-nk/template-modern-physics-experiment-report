@@ -35,8 +35,18 @@
 % ----------------------------- 字体 -----------------------------
 % ctexart 已内置 \heiti \songti \fangsong \kaishu，不要再 \newCJKfontfamily，
 % 否则报 "Control sequence \heiti is already defined"。
-\setCJKmainfont{SimSun}[BoldFont=SimHei,ItalicFont=KaiTi]
-\setmainfont{Times New Roman}
+% Windows 默认使用 SimSun/SimHei/KaiTi + Times New Roman；
+% Linux/macOS 无上述字体时自动回退至 Fandol + TeX Gyre Termes。
+\IfFontExistsTF{SimSun}{%
+  \setCJKmainfont{SimSun}[BoldFont=SimHei,ItalicFont=KaiTi]%
+}{%
+  \setCJKmainfont{FandolSong-Regular}[BoldFont=FandolHei-Regular,ItalicFont=FandolKai-Regular]%
+}
+\IfFontExistsTF{Times New Roman}{%
+  \setmainfont{Times New Roman}%
+}{%
+  \setmainfont{TeX Gyre Termes}%
+}
 
 % --------------------------- 页眉页脚 ---------------------------
 \pagestyle{fancy}
@@ -46,12 +56,14 @@
 \renewcommand{\headrulewidth}{0.4pt}
 
 % ----------------------------- 标题 -----------------------------
-% 一级：小四黑体；二级：五号黑体。不要在 \heiti 后再加 \bfseries
+% 一级：小四黑体；二级与三级：五号黑体。不要在 \heiti 后再加 \bfseries
 % （SimHei 无粗体，会报 "Font shape ... undefined"）。
 \titleformat{\section}{\zihao{-4}\heiti}{\thesection}{0.8em}{}
 \titleformat{\subsection}{\zihao{5}\heiti}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\zihao{5}\heiti}{\thesubsubsection}{0.8em}{}
 \titlespacing*{\section}{0pt}{2.2ex plus .4ex minus .2ex}{1.2ex plus .2ex}
 \titlespacing*{\subsection}{0pt}{1.6ex plus .3ex minus .2ex}{0.9ex plus .2ex}
+\titlespacing*{\subsubsection}{0pt}{1.4ex plus .3ex minus .2ex}{0.6ex plus .1ex}
 % 思考题小问用 \paragraph，改为独占一行的小标题
 \titleformat{\paragraph}[block]{\zihao{5}\heiti}{}{0pt}{}
 \titlespacing*{\paragraph}{0pt}{1.4ex plus .3ex minus .2ex}{0.5ex plus .1ex}
@@ -61,6 +73,7 @@
 % 必须先 \DeclareCaptionFont 定义一个字体命令。
 \DeclareCaptionFont{xiaowu}{\zihao{-5}}
 \captionsetup{font=xiaowu,labelsep=quad,justification=centering}
+\captionsetup[table]{position=top}
 
 % --------------------------- 单位格式 ---------------------------
 \sisetup{per-mode=symbol,range-phrase=--}

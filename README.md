@@ -39,7 +39,7 @@
 ## 环境要求
 
 - **TeX**：XeLaTeX，需要 `ctex`、`tikz`、`pgfplots`、`booktabs`、`caption`、`titlesec`、`fancyhdr`、`siunitx`、`needspace`。TinyTeX 足够，缺包用 `tlmgr install` 补。
-- **字体**：SimSun（宋体）、SimHei（黑体）、KaiTi（楷体）、Times New Roman。Windows 自带；macOS/Linux 需替换为系统中文字体，并保留粗体映射 `BoldFont=SimHei`，否则标题会静默掉粗。
+- **字体**：Windows 默认使用 SimSun（宋体）、SimHei（黑体）、KaiTi（楷体）与 Times New Roman；Linux/macOS 未安装上述字体时，模板会通过 `\IfFontExistsTF` 自动回退至 Fandol 中文字体与 TeX Gyre Termes。如需自定义字体，请保留粗体映射（如 `BoldFont=SimHei`），否则标题会静默掉粗。
 - **可选**：LibreOffice 或其他 PDF 光栅化工具，用于把成品渲染成图逐页检查。
 
 ## 安装与使用
@@ -48,13 +48,18 @@
 2. 新建实验报告时点名该 skill，或由描述自动触发。
 3. LaTeX 路线：复制 `assets/latex/report-template.tex` 到工程目录，图片放进 `figs/`，按小节填入内容。
 
-检查模板本身：
+检查模板本身（Windows PowerShell / pwsh 与 macOS/Linux bash 均支持）：
 
 ```powershell
-pwsh -File scripts/check.ps1
+powershell -File scripts/check.ps1
+# 或 PowerShell 7+: pwsh -File scripts/check.ps1
 ```
 
-脚本在临时目录编译 `report-template.tex` 与 `figure-snippets.tex`，日志里出现错误、Overfull Box 或未定义引用即判失败。
+```bash
+bash scripts/check.sh
+```
+
+脚本在系统临时目录中对 `report-template.tex` 与 `figure-snippets.tex` 各编译两遍，若退出码非零、未产出 PDF/日志，或日志里出现错误、`Overfull`/`Underfull` Box、`headheight` 告警或未定义引用即判失败。
 
 编译与渲染的具体命令、验收标准见 `references/latex-layout-spec.md` 第 2 节。
 
@@ -66,27 +71,12 @@ pwsh -File scripts/check.ps1
 - 只有来自物理模型的曲线才叫拟合；连接实测点的曲线标注为平滑连线。
 - 讲报告本身而不讲物理的句子（制作说明、自我设限、“资料中没有给出”一类）一律删除，不做软化处理。
 
-`assets/preview.png` 是版式规格图，四份报告在标题、作者、摘要、页眉四处采用了略大的字号阶梯，与规格图的差异及需改动的行号列在 `references/latex-layout-spec.md` 第 1 节末。
-
-## 推送到 GitHub
-
-本目录已是仓库结构。执行：
-
-```bash
-git init
-git add .
-git commit -m "Initial commit: modern physics experiment report skill"
-git branch -M main
-git remote add origin https://github.com/<你的账号>/artifact-template-modern-physics-experiment-report.git
-git push -u origin main
-```
-
-仓库约 4.9 MB，其中 `assets/reference.docx` 占 4.4 MB。LaTeX 路线不读取该文件，删掉它可把仓库压到 0.5 MB 以内。
+`assets/preview.png` 是版式规格图，四份报告在标题、作者、单位、摘要/关键词、页眉五处采用了略大的字号阶梯，与规格图的差异及对应调整位置见 `references/latex-layout-spec.md` 第 1 节末。
 
 ## 许可
 
-MIT，见 `LICENSE`。发布前替换其中的版权人占位。
+MIT，见 `LICENSE`。
 
 ## 参考文件
 
-`assets/reference.docx`、`assets/preview.png`、`artifact-template.json` 是模板的视觉参考件，`SKILL.md` 禁止修改它们。保留在仓库中是为了让 Word 路线同样可复现。
+`assets/reference.docx`、`assets/preview.png`、`artifact-template.json` 是模板的视觉参考件，`SKILL.md` 禁止修改或删除它们。保留在仓库中是为了让 Word 路线同样可复现。
