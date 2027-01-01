@@ -39,7 +39,7 @@
 ## 环境要求
 
 - **TeX**：XeLaTeX，需要 `ctex`、`tikz`、`pgfplots`、`booktabs`、`caption`、`titlesec`、`fancyhdr`、`siunitx`、`needspace`。TinyTeX 足够，缺包用 `tlmgr install` 补。
-- **字体**：Windows 默认使用 SimSun（宋体）、SimHei（黑体）、KaiTi（楷体）与 Times New Roman；Linux/macOS 未安装上述字体时，模板会通过 `\IfFontExistsTF` 自动回退至 Fandol 中文字体与 TeX Gyre Termes。如需自定义字体，请保留粗体映射（如 `BoldFont=SimHei`），否则标题会静默掉粗。
+- **字体**：Windows 默认使用 SimSun（宋体）、SimHei（黑体）、KaiTi（楷体）与 Times New Roman；Linux/macOS 未安装上述字体时，模板通过 `\IfFontExistsTF` 自动沿用 `ctexart` 内置中文字体（如 Fandol）并回退至 TeX Gyre Termes。如需自定义字体，请保留粗体映射（如 `BoldFont=SimHei`），否则标题会静默掉粗。
 - **可选**：LibreOffice 或其他 PDF 光栅化工具，用于把成品渲染成图逐页检查。
 
 ## 安装与使用

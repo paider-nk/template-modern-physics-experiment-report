@@ -36,16 +36,14 @@
 % ctexart 已内置 \heiti \songti \fangsong \kaishu，不要再 \newCJKfontfamily，
 % 否则报 "Control sequence \heiti is already defined"。
 % Windows 默认使用 SimSun/SimHei/KaiTi + Times New Roman；
-% Linux/macOS 无上述字体时自动回退至 Fandol + TeX Gyre Termes。
+% Linux/macOS 无上述字体时沿用 ctexart 内置中文字体并回退至 TeX Gyre Termes（如已安装）。
 \IfFontExistsTF{SimSun}{%
   \setCJKmainfont{SimSun}[BoldFont=SimHei,ItalicFont=KaiTi]%
-}{%
-  \setCJKmainfont{FandolSong-Regular}[BoldFont=FandolHei-Regular,ItalicFont=FandolKai-Regular]%
-}
+}{}
 \IfFontExistsTF{Times New Roman}{%
   \setmainfont{Times New Roman}%
 }{%
-  \setmainfont{TeX Gyre Termes}%
+  \IfFontExistsTF{TeX Gyre Termes}{\setmainfont{TeX Gyre Termes}}{}%
 }
 
 % --------------------------- 页眉页脚 ---------------------------
